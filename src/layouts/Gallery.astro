@@ -21,7 +21,7 @@ const preview = await getImage({
 });
 const previewUrl = new URL(preview.src, Astro.site ?? Astro.url);
 const onGallery = Astro.url.pathname === "/";
-const themeColor = onGallery ? "#142330" : "#f6f0e4";
+
 const lobsterMark = "/favicon.png?v=transparent";
 const onGlobe = /^\/globe\/?$/.test(Astro.url.pathname);
 ---
@@ -32,7 +32,10 @@ const onGlobe = /^\/globe\/?$/.test(Astro.url.pathname);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content={themeColor} />
+    <meta
+      name="theme-color"
+      content={onGlobe ? "#091525" : onGallery ? "#142330" : "#f6f0e4"}
+    />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={previewUrl.href} />

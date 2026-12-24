@@ -45,8 +45,8 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
   <section class="globe-page" aria-labelledby="globe-title" data-globe>
     <div class="globe-intro">
       <h1 id="globe-title">Photo <em>globe.</em></h1>
-      <div>
-        <p>{photoCount} photos across {stops.length} places.</p>
+      <div class="globe-meta">
+        <p>{photoCount} photos <span>✦</span> {stops.length} places</p>
         <a class="text-link globe-index-link" href="#globe-places">
           Pick a place <span aria-hidden="true">↓</span>
         </a>
@@ -66,13 +66,54 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
               <clipPath id="globe-land-clip">
                 <use href="#globe-land-shape"></use>
               </clipPath>
+              <radialGradient id="ocean" cx="38%" cy="32%" r="70%">
+                <stop stop-color="#275879"></stop>
+                <stop offset=".8" stop-color="#102c48"></stop>
+                <stop offset="1" stop-color="#07182c"></stop>
+              </radialGradient>
+              <radialGradient id="continents" cx="35%" cy="30%" r="72%">
+                <stop stop-color="#abd8c9"></stop>
+                <stop offset=".66" stop-color="#629f9e"></stop>
+                <stop offset="1" stop-color="#295574"></stop>
+              </radialGradient>
+              <pattern
+                id="screen"
+                width="4"
+                height="4"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2" cy="2" r="1" fill="#07263b" opacity=".28"
+                ></circle>
+              </pattern>
             </defs>
+            <g class="globe-rim" fill="none" stroke="#91c2cc">
+              <circle cx="300" cy="300" r="283" stroke-opacity=".35"></circle>
+              <circle
+                cx="300"
+                cy="300"
+                r="288"
+                stroke-width="6"
+                stroke-dasharray="1 5.283"
+                stroke-opacity=".6"></circle>
+              <circle
+                cx="300"
+                cy="300"
+                r="290"
+                stroke-width="10"
+                stroke-dasharray="1.5 74.422"></circle>
+            </g>
             <path class="globe-ocean" d={globe.ocean} data-globe-ocean></path>
             <path
               id="globe-land-shape"
               class="globe-land"
               d={globe.land}
               data-globe-land></path>
+            <rect
+              width="600"
+              height="600"
+              fill="url(#screen)"
+              clip-path="url(#globe-land-clip)"></rect>
+            <path class="globe-grid" d={globe.grid} data-globe-grid></path>
             <path
               class="globe-countries"
               d={globe.countries}
@@ -111,7 +152,7 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
             <button type="button" data-globe-reset>Reset view</button>
           </div>
           <p id="globe-keys">
-            Drag or use arrow keys to rotate. Pinch or use + and − to zoom.
+            Drag or use arrows to rotate · Pinch or ± to zoom
           </p>
         </div>
       </div>
@@ -163,16 +204,32 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
               </div>
             ))
           }
+          <div class="globe-step">
+            <button type="button" aria-label="Previous place" data-step="-1"
+              >←</button
+            >
+            <button type="button" aria-label="Next place" data-step="1"
+              >→</button
+            >
+          </div>
         </div>
         <div class="globe-prints">
           {
-            stops.map(({ id, name, photos, note }) => (
+            stops.map(({ id, name, photos, note, coordinates }) => (
               <section
                 class="globe-place"
                 id={`place-${id}`}
                 data-place-panel={id}
                 aria-labelledby={`heading-${id}`}
               >
+                {coordinates && (
+                  <div class="globe-coords">
+                    {Math.abs(coordinates[1]).toFixed(2)}°
+                    {coordinates[1] < 0 ? "S" : "N"} &nbsp;{" "}
+                    {Math.abs(coordinates[0]).toFixed(2)}°
+                    {coordinates[0] < 0 ? "W" : "E"}
+                  </div>
+                )}
                 <h2 id={`heading-${id}`}>{name}</h2>
                 {note && <p>{note}</p>}
                 <ul>
@@ -189,9 +246,9 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
                         <Image
                           src={image}
                           alt={alt}
-                          width={720}
-                          widths={[360, 720]}
-                          sizes="(max-width: 820px) calc(50vw - 26px), 18vw"
+                          width={1200}
+                          widths={[360, 720, 1200]}
+                          sizes="(max-width: 820px) 90vw, 40vw"
                           format="webp"
                           loading="lazy"
                         />

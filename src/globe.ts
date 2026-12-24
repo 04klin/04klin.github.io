@@ -1,4 +1,4 @@
-import { geoOrthographic, geoPath } from "d3-geo";
+import { geoGraticule, geoOrthographic, geoPath } from "d3-geo";
 import type { MultiLineString } from "geojson";
 import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
@@ -32,6 +32,7 @@ const subdivisions: MultiLineString = {
   type: "MultiLineString",
   coordinates: [...usStates.coordinates, ...japanPrefectures.coordinates],
 };
+const grid = geoGraticule().step([15, 15])();
 const sphere = { type: "Sphere" } as const;
 let detailedWorld: typeof world | undefined;
 
@@ -60,6 +61,7 @@ export function drawGlobe(
   const layers = (showDetail && detailedWorld) || world;
   return {
     projection,
+    grid: path(grid) ?? "",
     ocean: path(sphere) ?? "",
     land: path(layers.land) ?? "",
     countries: path(layers.countries) ?? "",

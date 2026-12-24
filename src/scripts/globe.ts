@@ -45,6 +45,7 @@ export function setupGlobe() {
   if (!root) return;
 
   const stage = root.querySelector<HTMLElement>("[data-globe-stage]")!;
+  const grid = stage.querySelector("[data-globe-grid]")!;
   const ocean = stage.querySelector("[data-globe-ocean]")!;
   const land = stage.querySelector("[data-globe-land]")!;
   const countries = stage.querySelector("[data-globe-countries]")!;
@@ -101,6 +102,8 @@ export function setupGlobe() {
       void loadDetailedWorld().then(scheduleDraw, () => {});
     }
     const view = drawGlobe(center, zoom, offset, showDetail);
+    stage.toggleAttribute("data-zoomed", zoom > 1);
+    grid.setAttribute("d", view.grid);
     ocean.setAttribute("d", view.ocean);
     land.setAttribute("d", view.land);
     countries.setAttribute("d", view.countries);
@@ -228,7 +231,8 @@ export function setupGlobe() {
   function updatePlaceLink(id?: string) {
     const url = new URL(location.href);
     url.hash = id ? `place-${id}` : "";
-    if (url.href !== location.href) history.replaceState(history.state, "", url);
+    if (url.href !== location.href)
+      history.replaceState(history.state, "", url);
   }
 
   function selectLinkedPlace() {
@@ -245,6 +249,20 @@ export function setupGlobe() {
       Math.min(85, Math.max(-85, center[1] + latitude)),
     ];
     scheduleDraw();
+  }
+
+  for (const arrow of choices.querySelectorAll<HTMLButtonElement>(
+    "[data-step]",
+  )) {
+    arrow.addEventListener("click", () => {
+      const current = placeButtons.findIndex((button) =>
+        activeIds.has(button.dataset.placeChoice!),
+      );
+      const next =
+        (current + Number(arrow.dataset.step) + placeButtons.length) %
+        placeButtons.length;
+      placeButtons[next].click();
+    });
   }
 
   for (const button of regionButtons) {
