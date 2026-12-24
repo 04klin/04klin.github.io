@@ -144,6 +144,7 @@ export function setupGlobe() {
       pinActions.set(button, () => {
         if (grouped) {
           showPlaces(members.map(({ id }) => id));
+          updatePlaceLink();
           if (zoom < maxZoom) {
             center = pin.coordinates;
             offset = [0, 0];
@@ -151,6 +152,7 @@ export function setupGlobe() {
           }
         } else {
           selectPlace(pin.id);
+          updatePlaceLink(pin.id);
         }
       });
     }
@@ -223,6 +225,20 @@ export function setupGlobe() {
     }
   }
 
+  function updatePlaceLink(id?: string) {
+    const url = new URL(location.href);
+    url.hash = id ? `place-${id}` : "";
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }
+
+  function selectLinkedPlace() {
+    const id = location.hash.slice("#place-".length);
+    if (!location.hash.startsWith("#place-") || !buttonsByPlace.has(id))
+      return false;
+    selectPlace(id);
+    return true;
+  }
+
   function rotate(longitude: number, latitude: number) {
     center = [
       ((center[0] + longitude + 540) % 360) - 180,
@@ -240,6 +256,7 @@ export function setupGlobe() {
         "[data-place-choice]",
       )!;
       showPlaces([firstPlace.dataset.placeChoice!]);
+      updatePlaceLink(firstPlace.dataset.placeChoice);
       center = [
         Number(button.dataset.longitude),
         Number(button.dataset.latitude),
@@ -250,9 +267,11 @@ export function setupGlobe() {
   }
 
   for (const button of placeButtons) {
-    button.addEventListener("click", () =>
-      selectPlace(button.dataset.placeChoice!),
-    );
+    button.addEventListener("click", () => {
+      const id = button.dataset.placeChoice!;
+      selectPlace(id);
+      updatePlaceLink(id);
+    });
   }
   for (const { button } of pins) {
     button.addEventListener("click", () => pinActions.get(button)?.());
@@ -263,6 +282,7 @@ export function setupGlobe() {
     center = [...initialCenter];
     offset = [0, 0];
     showPlaces([pins[0].id]);
+    updatePlaceLink();
     setZoom(1);
   });
 
@@ -409,7 +429,8 @@ export function setupGlobe() {
   stage.dataset.interactive = "";
   controls.hidden = false;
   choices.hidden = false;
-  showPlaces([pins[0].id]);
+  if (!selectLinkedPlace()) showPlaces([pins[0].id]);
+  window.addEventListener("hashchange", selectLinkedPlace);
   new ResizeObserver(scheduleDraw).observe(stage);
   draw();
 }

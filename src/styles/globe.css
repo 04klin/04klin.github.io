@@ -18,6 +18,9 @@
   color: var(--muted);
   font-size: 0.95rem;
 }
+.globe-index-link {
+  margin-top: 0.6rem;
+}
 .globe-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -164,6 +167,10 @@
 }
 .globe-index {
   min-width: 0;
+}
+.globe-index,
+.globe-place {
+  scroll-margin-top: 1rem;
 }
 .globe-choices {
   margin-bottom: 1.3rem;

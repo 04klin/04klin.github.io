@@ -20,7 +20,8 @@ const preview = await getImage({
   format: "jpg",
 });
 const previewUrl = new URL(preview.src, Astro.site ?? Astro.url);
-const themeColor = Astro.url.pathname === "/" ? "#142330" : "#f6f0e4";
+const onGallery = Astro.url.pathname === "/";
+const themeColor = onGallery ? "#142330" : "#f6f0e4";
 const lobsterMark = "/favicon.png?v=transparent";
 const onGlobe = /^\/globe\/?$/.test(Astro.url.pathname);
 ---
@@ -62,10 +63,8 @@ const onGlobe = /^\/globe\/?$/.test(Astro.url.pathname);
         Kevin Lin
       </a>
       <nav aria-label="Main navigation">
-        <a href="/#collection">Collection</a>
+        <a href="/" aria-current={onGallery ? "page" : undefined}>Gallery</a>
         <a href="/globe" aria-current={onGlobe ? "page" : undefined}>Globe</a>
-        <a href="/#cameras">Cameras</a>
-        <a href="/#about">About</a>
       </nav>
     </header>
     <main class="frame" id="main"><slot /></main>

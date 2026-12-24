@@ -45,7 +45,12 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
   <section class="globe-page" aria-labelledby="globe-title" data-globe>
     <div class="globe-intro">
       <h1 id="globe-title">Photo <em>globe.</em></h1>
-      <p>{photoCount} photos. Spin the globe or pick a place to explore.</p>
+      <div>
+        <p>{photoCount} photos across {stops.length} places.</p>
+        <a class="text-link globe-index-link" href="#globe-places">
+          Pick a place <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </div>
 
     <div class="globe-layout">
@@ -111,7 +116,7 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
         </div>
       </div>
 
-      <div class="globe-index">
+      <div class="globe-index" id="globe-places" tabindex="-1">
         <div class="globe-choices" data-globe-choices hidden>
           <nav class="globe-regions" aria-label="Globe regions">
             {

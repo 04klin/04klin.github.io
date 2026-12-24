@@ -18,17 +18,29 @@ const halfFrame =
 ---
 
 <Gallery>
+  <nav class="gallery-nav" aria-labelledby="gallery-nav-label">
+    <span id="gallery-nav-label">On this page</span>
+    <a href="#collection">Collection</a>
+    <a href="#cameras">Cameras</a>
+    <a href="#about">About</a>
+  </nav>
+
   <section class="opening" aria-labelledby="exhibition">
     <div class="intro">
-      <p class="eyebrow">Personal portfolio</p>
+      <p class="eyebrow">Photography</p>
       <h1 id="exhibition">Somewhere<br /><em>in between.</em></h1>
       <p class="intro-note">
-        I’m Kevin. Here are a few things I brought back from Japan and North
-        Carolina, including a bakery small enough to fit on a table.
+        Photographs from Japan and North Carolina, from mountain trails and
+        city streets to a bakery small enough to fit on a table.
       </p>
-      <a class="text-link" href="#collection">
-        Explore the collection <span aria-hidden="true">↓</span>
-      </a>
+      <div class="intro-links">
+        <a class="collection-link" href="#collection">
+          View the collection <span aria-hidden="true">↓</span>
+        </a>
+        <a class="text-link" href="/globe">
+          Browse by place <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
 
     <GalleryPrint
@@ -39,7 +51,7 @@ const halfFrame =
       place="Mount Fuji, Japan"
       camera={canon}
       alt="Sunlight catches the snowy slopes of Mount Fuji through a gap in dark clouds."
-      sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1440px) 53vw, 770px"
+      sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1440px) 90vw, 1296px"
       featured
     />
   </section>
@@ -49,7 +61,13 @@ const halfFrame =
     id="collection"
     aria-labelledby="collection-title"
   >
-    <h2 id="collection-title">From coast <em>to ridge.</em></h2>
+    <div class="collection-heading">
+      <h2 id="collection-title">From coast <em>to ridge.</em></h2>
+      <nav aria-label="Collection sections">
+        <a href="#night">City lights <span aria-hidden="true">↓</span></a>
+        <a href="#bakery">The miniature bakery <span aria-hidden="true">↓</span></a>
+      </nav>
+    </div>
     <div class="coast-prints">
       <GalleryPrint
         image={enoshima}
@@ -74,7 +92,7 @@ const halfFrame =
     </div>
   </section>
 
-  <section class="night" aria-labelledby="night-title">
+  <section class="night" id="night" aria-labelledby="night-title">
     <h2 id="night-title">City <em>lights.</em></h2>
     <div class="night-prints">
       <GalleryPrint
@@ -100,7 +118,7 @@ const halfFrame =
     </div>
   </section>
 
-  <section class="bakery" aria-labelledby="bakery-title">
+  <section class="bakery" id="bakery" aria-labelledby="bakery-title">
     <div class="bakery-copy">
       <h2 id="bakery-title">A detour<br /><em>for bread.</em></h2>
       <p class="bakery-note">
@@ -123,7 +141,17 @@ const halfFrame =
   <CameraNotes />
 
   <section class="about" id="about" aria-labelledby="about-title">
-    <h2 id="about-title">Kevin Lin</h2>
+    <div>
+      <h2 id="about-title">Kevin Lin</h2>
+      <p class="about-note">
+        I take photos on hikes and while traveling. This collection brings
+        together some of my favorite frames, along with the places and cameras
+        behind them.
+      </p>
+      <a class="text-link" href="/globe">
+        See where the photos were taken <span aria-hidden="true">↗</span>
+      </a>
+    </div>
     <GalleryPrint
       image={portrait}
       file="kevin_in_sitting_bear_trail.jpg"

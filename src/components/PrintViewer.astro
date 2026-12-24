@@ -30,21 +30,23 @@
     const image = dialog.querySelector("img")!;
     const title = dialog.querySelector("#viewer-title")!;
     const details = dialog.querySelector(".viewer-details")!;
+    const controls = dialog.querySelector<HTMLElement>(".viewer-controls")!;
     const count = dialog.querySelector(".viewer-count")!;
+    let visiblePrints: HTMLAnchorElement[] = [];
     let current = 0;
     let opener: HTMLAnchorElement | undefined;
 
     function show(index: number) {
-      current = (index + prints.length) % prints.length;
-      const print = prints[current];
+      current = (index + visiblePrints.length) % visiblePrints.length;
+      const print = visiblePrints[current];
       image.alt = print.querySelector("img")!.alt;
       image.src = print.href;
       title.textContent = print.dataset.title ?? "";
       details.textContent = print.dataset.details ?? "";
-      count.textContent = `${current + 1} / ${prints.length}`;
+      count.textContent = `${current + 1} / ${visiblePrints.length}`;
     }
 
-    prints.forEach((print, index) => {
+    prints.forEach((print) => {
       print.addEventListener("click", (event) => {
         if (
           event.defaultPrevented ||
@@ -56,7 +58,9 @@
           return;
         event.preventDefault();
         opener = print;
-        show(index);
+        visiblePrints = prints.filter((item) => !item.closest("[hidden]"));
+        controls.hidden = visiblePrints.length < 2;
+        show(visiblePrints.indexOf(print));
         dialog.showModal();
       });
     });
@@ -71,7 +75,11 @@
       .querySelector("[data-next]")!
       .addEventListener("click", () => show(current + 1));
     dialog.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (
+        controls.hidden ||
+        (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+      )
+        return;
       event.preventDefault();
       show(current + (event.key === "ArrowLeft" ? -1 : 1));
     });
