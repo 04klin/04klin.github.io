@@ -1,0 +1,77 @@
+---
+import { getImage } from "astro:assets";
+import fuji from "../assets/photography/mnt_fuji.jpg";
+import "../styles/gallery.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Kevin Lin · Portfolio",
+  description = "Kevin Lin’s portfolio, with photos from Japan and North Carolina.",
+} = Astro.props;
+const preview = await getImage({
+  src: fuji,
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  format: "jpg",
+});
+const previewUrl = new URL(preview.src, Astro.site ?? Astro.url);
+const themeColor = Astro.url.pathname === "/" ? "#142330" : "#f6f0e4";
+const lobsterMark = "/favicon.png?v=transparent";
+const onGlobe = /^\/globe\/?$/.test(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={themeColor} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={previewUrl.href} />
+    <meta
+      property="og:image:alt"
+      content="Mount Fuji catching the light through dark clouds"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+    <link rel="icon" type="image/png" href={lobsterMark} />
+    <link rel="apple-touch-icon" sizes="180x180" href={lobsterMark} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin="anonymous"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header frame" id="top">
+      <a href="/" class="wordmark">
+        <img src={lobsterMark} width="28" height="28" alt="" />
+        Kevin Lin
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/#collection">Collection</a>
+        <a href="/globe" aria-current={onGlobe ? "page" : undefined}>Globe</a>
+        <a href="/#cameras">Cameras</a>
+        <a href="/#about">About</a>
+      </nav>
+    </header>
+    <main class="frame" id="main"><slot /></main>
+    <footer class="site-footer frame">
+      <span>Kevin Lin</span>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
+  </body>
+</html>

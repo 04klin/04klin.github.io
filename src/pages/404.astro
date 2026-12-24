@@ -1,23 +1,14 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Prompt from "../components/Prompt.astro";
+import Gallery from "../layouts/Gallery.astro";
 ---
 
-<!-- GitHub Pages serves the built 404.html for any path that does not exist. -->
-<Layout title="404">
-  <div class="term term-404">
-    <p class="term-line">
-      <Prompt /> cd <span data-missing-path>that-page</span>
-    </p>
-    <p class="term-err">cd: no such file or directory</p>
-    <p class="term-line"><Prompt /> <a href="/">cd ~</a></p>
-  </div>
-</Layout>
-
-<script>
-  // Names the path that was asked for.
-  document.addEventListener("astro:page-load", () => {
-    const slot = document.querySelector("[data-missing-path]");
-    if (slot) slot.textContent = decodeURIComponent(location.pathname);
-  });
-</script>
+<Gallery title="Page not found · Kevin Lin">
+  <section class="missing">
+    <p class="eyebrow"><span class="dot"></span> 404 · Missing page</p>
+    <h1>Off the <em>map.</em></h1>
+    <p>This page may have moved.</p>
+    <a class="text-link" href="/"
+      >Return to the exhibition <span aria-hidden="true">↗</span></a
+    >
+  </section>
+</Gallery>

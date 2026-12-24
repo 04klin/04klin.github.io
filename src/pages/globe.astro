@@ -1,0 +1,227 @@
+---
+import { Image } from "astro:assets";
+import PrintViewer from "../components/PrintViewer.astro";
+import Gallery from "../layouts/Gallery.astro";
+import { albums, fullPrint, photo } from "../photos";
+import { drawGlobe, globeSize, initialCenter } from "../globe";
+import { places, regions } from "../globe-photos";
+import "../styles/globe.css";
+
+const albumAlt = new Map(
+  albums.flatMap((album) =>
+    album.photos.map(({ file, alt }) => [file, alt] as const),
+  ),
+);
+const stops = await Promise.all(
+  places.map(async (place) => ({
+    ...place,
+    photos: await Promise.all(
+      place.photos.map(async (print) => {
+        const image = photo(print.file);
+        const full = await fullPrint(image);
+        return {
+          ...print,
+          image,
+          full,
+          alt: print.alt ?? albumAlt.get(print.file) ?? print.title,
+        };
+      }),
+    ),
+  })),
+);
+const photoCount = stops.reduce((count, stop) => count + stop.photos.length, 0);
+const globe = drawGlobe(initialCenter, 1);
+const regionGroups = Object.entries(regions).map(([id, region]) => ({
+  ...region,
+  id,
+  stops: places.filter((place) => place.region === id),
+}));
+---
+
+<Gallery
+  title="Globe · Kevin Lin"
+  description="Explore the places behind Kevin Lin’s portfolio photos."
+>
+  <section class="globe-page" aria-labelledby="globe-title" data-globe>
+    <div class="globe-intro">
+      <h1 id="globe-title">Photo <em>globe.</em></h1>
+      <p>{photoCount} photos. Spin the globe or pick a place to explore.</p>
+    </div>
+
+    <div class="globe-layout">
+      <div class="globe-atlas">
+        <div
+          class="globe-stage"
+          aria-label="Globe"
+          role="group"
+          data-globe-stage
+        >
+          <svg aria-hidden="true" viewBox={`0 0 ${globeSize} ${globeSize}`}>
+            <defs>
+              <clipPath id="globe-land-clip">
+                <use href="#globe-land-shape"></use>
+              </clipPath>
+            </defs>
+            <path class="globe-ocean" d={globe.ocean} data-globe-ocean></path>
+            <path
+              id="globe-land-shape"
+              class="globe-land"
+              d={globe.land}
+              data-globe-land></path>
+            <path
+              class="globe-countries"
+              d={globe.countries}
+              data-globe-countries></path>
+            <path
+              class="globe-subdivisions"
+              clip-path="url(#globe-land-clip)"
+              d={globe.subdivisions}
+              data-globe-subdivisions></path>
+          </svg>
+
+          {
+            places.map(
+              ({ id, coordinates }) =>
+                coordinates && (
+                  <button
+                    type="button"
+                    class="globe-pin"
+                    data-place-pin={id}
+                    data-longitude={coordinates[0]}
+                    data-latitude={coordinates[1]}
+                    hidden
+                  />
+                ),
+            )
+          }
+        </div>
+        <div class="globe-controls" data-globe-controls hidden>
+          <div class="globe-control-bar">
+            <div class="globe-zoom" role="group" aria-label="Globe zoom">
+              <button type="button" data-zoom-out aria-label="Zoom out"
+                >−</button
+              >
+              <button type="button" data-zoom-in aria-label="Zoom in">+</button>
+            </div>
+            <button type="button" data-globe-reset>Reset view</button>
+          </div>
+          <p id="globe-keys">
+            Drag or use arrow keys to rotate. Pinch or use + and − to zoom.
+          </p>
+        </div>
+      </div>
+
+      <div class="globe-index">
+        <div class="globe-choices" data-globe-choices hidden>
+          <nav class="globe-regions" aria-label="Globe regions">
+            {
+              regionGroups.map(({ id, name, center, zoom }) => (
+                <button
+                  type="button"
+                  data-region-choice={id}
+                  data-longitude={center[0]}
+                  data-latitude={center[1]}
+                  data-zoom={zoom}
+                  aria-pressed="false"
+                  aria-controls={`globe-region-${id}`}
+                >
+                  {name}
+                </button>
+              ))
+            }
+          </nav>
+          {
+            regionGroups.map(({ id, name, stops }) => (
+              <div
+                class="globe-stops"
+                id={`globe-region-${id}`}
+                data-region-places={id}
+                role="group"
+                aria-label={`Places in ${name}`}
+                hidden
+              >
+                {stops.map(({ id, name, shortName, photos }) => (
+                  <button
+                    type="button"
+                    data-place-choice={id}
+                    data-place-name={name}
+                    aria-pressed="false"
+                    aria-controls={`place-${id}`}
+                    aria-label={`${shortName ?? name}, ${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}
+                  >
+                    <span>{shortName ?? name}</span>
+                    <span class="globe-stop-count" aria-hidden="true">
+                      {photos.length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+        <div class="globe-prints">
+          {
+            stops.map(({ id, name, photos, note }) => (
+              <section
+                class="globe-place"
+                id={`place-${id}`}
+                data-place-panel={id}
+                aria-labelledby={`heading-${id}`}
+              >
+                <h2 id={`heading-${id}`}>{name}</h2>
+                {note && <p>{note}</p>}
+                <ul>
+                  {photos.map(({ galleryId, image, full, alt, title }) => (
+                    <li>
+                      <a
+                        class="globe-photo"
+                        href={full.src}
+                        data-gallery-print
+                        data-title={title}
+                        data-details={name}
+                        aria-label={`Enlarge ${title}`}
+                      >
+                        <Image
+                          src={image}
+                          alt={alt}
+                          width={720}
+                          widths={[360, 720]}
+                          sizes="(max-width: 820px) calc(50vw - 26px), 18vw"
+                          format="webp"
+                          loading="lazy"
+                        />
+                        <span class="globe-print-link">
+                          <span>{title}</span>
+                          <span aria-hidden="true">↗</span>
+                        </span>
+                      </a>
+                      {galleryId && (
+                        <a
+                          class="text-link globe-gallery-link"
+                          href={`/#${galleryId}`}
+                        >
+                          View in gallery <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+        <p class="globe-note">
+          Pins mark approximate places associated with the photos. Map data from <a
+            href="https://www.naturalearthdata.com/">Natural Earth</a
+          >.
+        </p>
+      </div>
+    </div>
+  </section>
+  <PrintViewer />
+</Gallery>
+
+<script>
+  import { setupGlobe } from "../scripts/globe";
+  setupGlobe();
+</script>

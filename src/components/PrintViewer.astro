@@ -1,0 +1,82 @@
+<dialog class="print-viewer" aria-labelledby="viewer-title">
+  <button class="viewer-close" type="button" autofocus
+    >Close <span aria-hidden="true">×</span></button
+  >
+  <figure>
+    <img alt="" />
+    <figcaption>
+      <div>
+        <strong id="viewer-title"></strong>
+        <p class="viewer-details"></p>
+      </div>
+      <div class="viewer-controls">
+        <button type="button" data-previous aria-label="Previous photo"
+          >←</button
+        >
+        <span class="viewer-count" aria-live="polite"></span>
+        <button type="button" data-next aria-label="Next photo">→</button>
+      </div>
+    </figcaption>
+  </figure>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".print-viewer");
+  const prints = [
+    ...document.querySelectorAll<HTMLAnchorElement>("[data-gallery-print]"),
+  ];
+
+  if (dialog && prints.length && typeof dialog.showModal === "function") {
+    const image = dialog.querySelector("img")!;
+    const title = dialog.querySelector("#viewer-title")!;
+    const details = dialog.querySelector(".viewer-details")!;
+    const count = dialog.querySelector(".viewer-count")!;
+    let current = 0;
+    let opener: HTMLAnchorElement | undefined;
+
+    function show(index: number) {
+      current = (index + prints.length) % prints.length;
+      const print = prints[current];
+      image.alt = print.querySelector("img")!.alt;
+      image.src = print.href;
+      title.textContent = print.dataset.title ?? "";
+      details.textContent = print.dataset.details ?? "";
+      count.textContent = `${current + 1} / ${prints.length}`;
+    }
+
+    prints.forEach((print, index) => {
+      print.addEventListener("click", (event) => {
+        if (
+          event.defaultPrevented ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        opener = print;
+        show(index);
+        dialog.showModal();
+      });
+    });
+
+    dialog
+      .querySelector(".viewer-close")!
+      .addEventListener("click", () => dialog.close());
+    dialog
+      .querySelector("[data-previous]")!
+      .addEventListener("click", () => show(current - 1));
+    dialog
+      .querySelector("[data-next]")!
+      .addEventListener("click", () => show(current + 1));
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      show(current + (event.key === "ArrowLeft" ? -1 : 1));
+    });
+    dialog.addEventListener("close", () =>
+      opener?.focus({ preventScroll: true }),
+    );
+  }
+</script>

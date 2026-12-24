@@ -1,13 +1,7 @@
 ---
 /*
- * The fixed page background. It holds four landscapes: mountains, a river
- * valley, a lake and rolling hills. The inline script in the layout's <head>
- * picks one per visit and sets the season and day or night on <html>; the
- * CSS then shows that landscape in the season's colours, with the season's
- * extras (snow caps, falling petals, leaves or snow, summer fireflies).
- *
- * Every shape is drawn here at build time from a fixed seed, so each
- * landscape looks the same on every build, and ships as static SVG.
+ * Generate deterministic SVG landscapes at build time. The layout picks
+ * the landscape on a full load and preserves it across client navigation.
  */
 
 const W = 1440;
@@ -687,8 +681,7 @@ const fogBelow = (foot: number) => ({
       y={LAKE_SHORE}
       width={W + 200}
       height={H - LAKE_SHORE}></rect>
-    <!-- The mountains mirrored in the still water; each copy shifts with
-         its layer, so the reflection stays under what it reflects. -->
+    <!-- Mirror the mountains around the lake's shoreline. -->
     <g class="reflection" clip-path="url(#lake-water)">
       <g transform={`translate(0 ${2 * LAKE_SHORE}) scale(1 -1)`}>
         <g class="layer layer-far">

@@ -99,8 +99,7 @@ const previewImage = new URL("/assets/og-image.png", Astro.site).href;
         const apply = () => {
           const now = new Date();
 
-          // The visitor's own clock: day from 7am to 7pm, unless they chose
-          // with the button during this visit.
+          // A saved Settings choice overrides the local clock.
           const theme = read(sessionStorage, "theme");
           const hour = now.getHours();
           root.dataset.theme = ["day", "night"].includes(theme)

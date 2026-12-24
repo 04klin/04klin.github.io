@@ -1,5 +1,5 @@
-// Seasons, shared by the scene buttons (scene.ts) and the shell's albums,
-// whose seasons are worked out at build time. No browser APIs here.
+// Shared by browser settings and build-time album generation.
+// Keep this module independent of browser APIs.
 
 export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 export type Season = (typeof SEASONS)[number];

@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import Layout from "../layouts/Layout.astro";
+import Gallery from "../layouts/Gallery.astro";
 import Project from "../components/Project.astro";
 import { features } from "../site";
 
@@ -13,11 +13,14 @@ const projects = (await getCollection("projects")).sort(
 );
 ---
 
-<Layout
-  title="Projects"
+<Gallery
+  title="Projects · Kevin Lin"
   description="Projects by Kevin Lin: open source, self-hosted apps, Discord bots, robotics and more."
 >
-  <section class="project-list">
-    {projects.map((project) => <Project id={project.id} {...project.data} />)}
+  <section class="projects">
+    <h1>Projects</h1>
+    <div class="project-list">
+      {projects.map((project) => <Project id={project.id} {...project.data} />)}
+    </div>
   </section>
-</Layout>
+</Gallery>

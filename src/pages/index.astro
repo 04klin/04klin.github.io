@@ -1,24 +1,140 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Shell from "../components/Shell.astro";
+import Gallery from "../layouts/Gallery.astro";
+import CameraNotes from "../components/CameraNotes.astro";
+import GalleryPrint from "../components/GalleryPrint.astro";
+import PrintViewer from "../components/PrintViewer.astro";
+import fuji from "../assets/photography/mnt_fuji.jpg";
+import enoshima from "../assets/photography/enoshima_shore.jpg";
+import market from "../assets/photography/marketplace.jpg";
+import sittingBear from "../assets/photography/sitting_bear_trail_in_table_rock.jpg";
+import portrait from "../assets/photography/kevin_in_sitting_bear_trail.jpg";
+import tokyo from "../assets/photography/tokyo_night_view.jpg";
+import bakery from "../assets/photography/model_bakery_japan.jpg";
+
+const canon = { name: "Canon EOS Rebel T7", href: "#camera-canon" };
+const sony = { name: "Sony a6700", href: "#camera-sony" };
+const halfFrame =
+  "(max-width: 720px) calc(100vw - 36px), (max-width: 1440px) 44vw, 635px";
 ---
 
-<Layout walk>
-  <Shell />
-</Layout>
+<Gallery>
+  <section class="opening" aria-labelledby="exhibition">
+    <div class="intro">
+      <p class="eyebrow">Personal portfolio</p>
+      <h1 id="exhibition">Somewhere<br /><em>in between.</em></h1>
+      <p class="intro-note">
+        I’m Kevin. Here are a few things I brought back from Japan and North
+        Carolina, including a bakery small enough to fit on a table.
+      </p>
+      <a class="text-link" href="#collection">
+        Explore the collection <span aria-hidden="true">↓</span>
+      </a>
+    </div>
 
-<script>
-  import { setupPhotos } from "../scripts/photos";
-  import { setupResume } from "../scripts/resume";
-  import { setupSettings } from "../scripts/settings";
-  import { setupShell } from "../scripts/shell";
-  import { setupWindows } from "../scripts/windows";
+    <GalleryPrint
+      image={fuji}
+      file="mnt_fuji.jpg"
+      id="fuji"
+      title="A break in the clouds"
+      place="Mount Fuji, Japan"
+      camera={canon}
+      alt="Sunlight catches the snowy slopes of Mount Fuji through a gap in dark clouds."
+      sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1440px) 53vw, 770px"
+      featured
+    />
+  </section>
 
-  document.addEventListener("astro:page-load", () => {
-    setupWindows();
-    setupPhotos();
-    setupResume();
-    setupSettings();
-    setupShell();
-  });
-</script>
+  <section
+    class="collection"
+    id="collection"
+    aria-labelledby="collection-title"
+  >
+    <h2 id="collection-title">From coast <em>to ridge.</em></h2>
+    <div class="coast-prints">
+      <GalleryPrint
+        image={enoshima}
+        file="enoshima_shore.jpg"
+        id="enoshima-shore"
+        title="The red walkway"
+        place="Enoshima, Japan"
+        camera={canon}
+        alt="A red walkway follows the foot of a wooded cliff above the sea."
+        sizes={halfFrame}
+      />
+      <GalleryPrint
+        image={sittingBear}
+        file="sitting_bear_trail_in_table_rock.jpg"
+        id="sitting-bear"
+        title="Where the ridges recede"
+        place="Sitting Bear Trail, North Carolina"
+        camera={sony}
+        alt="A lone hiker stands on a rock ledge as blue ridges fade into the distance."
+        sizes={halfFrame}
+      />
+    </div>
+  </section>
+
+  <section class="night" aria-labelledby="night-title">
+    <h2 id="night-title">City <em>lights.</em></h2>
+    <div class="night-prints">
+      <GalleryPrint
+        image={tokyo}
+        file="tokyo_night_view.jpg"
+        id="tokyo-view"
+        title="Thirteen seconds over Tokyo"
+        place="Tokyo Skytree, Tokyo"
+        camera={canon}
+        alt="The illuminated bridges of the Sumida River stand out among Tokyo’s city lights."
+        sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1440px) 58vw, 830px"
+      />
+      <GalleryPrint
+        image={market}
+        file="marketplace.jpg"
+        id="kiyomizu-zaka"
+        title="Last light on the slope"
+        place="Kiyomizu-zaka, Kyoto"
+        camera={canon}
+        alt="A crowd fills the shop-lined slope below Kiyomizu-dera as the sun sets behind the rooftops."
+        sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1440px) 29vw, 420px"
+      />
+    </div>
+  </section>
+
+  <section class="bakery" aria-labelledby="bakery-title">
+    <div class="bakery-copy">
+      <h2 id="bakery-title">A detour<br /><em>for bread.</em></h2>
+      <p class="bakery-note">
+        I had fun looking through the miniature worlds here. The bakery got me
+        with how much detail they’d squeezed onto those tiny shelves.
+      </p>
+    </div>
+    <GalleryPrint
+      image={bakery}
+      file="model_bakery_japan.jpg"
+      id="miniature-bakery"
+      title="The miniature bakery"
+      place="Small Worlds Miniature Museum, Tokyo"
+      camera={canon}
+      alt="Loaves and pastries line the shelves of a miniature bakery."
+      sizes={halfFrame}
+    />
+  </section>
+
+  <CameraNotes />
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Kevin Lin</h2>
+    <GalleryPrint
+      image={portrait}
+      file="kevin_in_sitting_bear_trail.jpg"
+      id="sitting-bear-portrait"
+      title="Two peace signs from Sitting Bear"
+      place="Sitting Bear Trail, North Carolina"
+      camera={sony}
+      alt="Kevin stands on a rock and flashes two peace signs, with wooded slopes behind him."
+      sizes={halfFrame}
+    />
+  </section>
+
+  <PrintViewer />
+</Gallery>

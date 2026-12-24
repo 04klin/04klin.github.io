@@ -33,10 +33,8 @@ export function registerApp(app: string, appHooks: AppHooks) {
   hooks.set(app, appHooks);
 }
 
-/** True if the app's window is the one in front. */
 export const isActive = (app: string) => "active" in (find(app)?.dataset ?? {});
 
-/** Brings a window to the front and gives it the keyboard. */
 function raise(win: HTMLElement) {
   windows().forEach((w) => delete w.dataset.active);
   win.dataset.active = "";
@@ -91,7 +89,6 @@ export function minimizeApp(app: string) {
 
 const narrow = matchMedia("(max-width: 680px)");
 
-/** Lets a window be moved by dragging its title bar. */
 function dragging(desktop: HTMLElement, event: PointerEvent) {
   const bar = event.currentTarget as HTMLElement;
   const win = bar.closest<HTMLElement>("[data-window]")!;
@@ -134,7 +131,6 @@ function dragging(desktop: HTMLElement, event: PointerEvent) {
 const minWidth = 320;
 const minHeight = 180;
 
-/** Lets a window be resized by dragging one of its edges or corners. */
 function resizing(desktop: HTMLElement, event: PointerEvent) {
   const handle = event.currentTarget as HTMLElement;
   const win = handle.closest<HTMLElement>("[data-window]")!;
@@ -190,7 +186,6 @@ function resizing(desktop: HTMLElement, event: PointerEvent) {
   handle.addEventListener("pointercancel", stop);
 }
 
-/** Wires up the desktop's icons, windows and title bars. */
 export function setupWindows() {
   const desktop = document.querySelector<HTMLElement>("[data-desktop]");
   if (!desktop || "wired" in desktop.dataset) return;
@@ -210,7 +205,6 @@ export function setupWindows() {
     else win.toggleAttribute("data-zoomed");
   });
 
-  // A press anywhere in a window brings it to the front.
   desktop.addEventListener(
     "pointerdown",
     (event) => {
@@ -224,7 +218,6 @@ export function setupWindows() {
 
   desktop.querySelectorAll<HTMLElement>("[data-titlebar]").forEach((bar) => {
     bar.addEventListener("pointerdown", (event) => dragging(desktop, event));
-    // Double-clicking the title bar fills the screen too, as on a Mac.
     bar.addEventListener("dblclick", (event) => {
       if (!(event.target as Element).closest("button"))
         bar.closest("[data-window]")?.toggleAttribute("data-zoomed");

@@ -1,9 +1,4 @@
-/*
- * The PDF viewer (ResumeApp.astro), for the resume; no desktop icon. Opening it loads the PDF into the
- * browser's PDF viewer (once a visit); without one, it says so and leaves
- * the download links. The terminal opens it with `open resume.pdf`, which
- * also brings it back when minimized.
- */
+// Load the PDF lazily and reuse the iframe when reopening the window.
 
 import { openApp, registerApp } from "./windows";
 

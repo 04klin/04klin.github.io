@@ -1,15 +1,6 @@
 /*
- * The terminal on the home page (Shell.astro). Once the boot screen is done
- * it types `cat /etc/motd` (the login notice, with the greeting) and `ls`; from there visitors click names in the output, which types
- * and runs the matching command, or type commands themselves (help lists
- * them). There are two hosts: the home folder on the site, and the "nas",
- * a read-only photo share where each album is a folder. In an album,
- * `ls -l` and `exif` show the camera settings each photo was taken with. Going into an album
- * gives the backdrop that album's season; leaving brings the visitor's own
- * season back.
- *
- * Everything shown is rendered at build time in Shell.astro; this only
- * clones the <template>s and keeps track of where the visitor is.
+ * Clone Astro-rendered photo templates to retain optimized images.
+ * Generate command output and interactive controls for each session.
  */
 
 import { openPhoto } from "./photos";
@@ -38,8 +29,6 @@ interface AlbumData {
 interface ShellData {
   host: string;
   email: string;
-  resume: string;
-  github: string;
   flickr: string;
   camera: string;
   photoCount: number;
@@ -137,7 +126,7 @@ export function setupShell(): void {
     history.splice(0, history.length - 500);
     store("sessionStorage", "history", JSON.stringify(history));
   }
-  // Whether an album's `ls` has pointed out `ls -l` yet (once a visit).
+  // Share the contact-sheet hint across terminal sessions on this page.
   let sheetHinted = false;
   // Where `cd -` goes back to: where the visitor was before the last cd.
   let oldpwd: { host: "home" | "nas"; dir: string | null } | null = null;
@@ -147,8 +136,6 @@ export function setupShell(): void {
   const homeFiles = [
     "photos/",
     ...(data.projects ? ["projects/"] : []),
-    "resume.pdf",
-    "github.url",
     "email.txt",
   ];
 
@@ -228,20 +215,6 @@ export function setupShell(): void {
     return index >= 0 ? { album: folder, index } : null;
   }
 
-  /** A line of output ending in a link that opens in a new tab. */
-  function printLink(before: string, href: string, text = href) {
-    const line = document.createElement("p");
-    line.className = "term-out";
-    const link = document.createElement("a");
-    link.href = href;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = text;
-    line.append(before, link);
-    print(line);
-  }
-
-  /** Opens a link in a new tab. */
   function visit(url: string) {
     window.open(url, "_blank", "noopener");
     return true;
@@ -303,7 +276,7 @@ export function setupShell(): void {
       [
         "ls            list this folder",
         "cd <folder>   go into a folder (cd .. goes up, cd - goes back)",
-        "open <file>   open a photo, the resume or a link",
+        "open <file>   open a photo or a link",
         "cat <file>    print a file",
         "exif <photo>  how a photo was taken (ls -l in an album lists them all)",
         "ssh nas       log in to the photo share (cd photos does too)",
@@ -500,13 +473,7 @@ export function setupShell(): void {
         print("usage: open <file>", "err");
         return false;
       }
-      // The resume opens in the PDF viewer from anywhere, the nas included.
-      if (/^((~|\/home\/guest)\/)?resume(\.pdf)?$/.test(target)) {
-        openApp("resume");
-        return true;
-      }
       if (host === "home") {
-        if (target === "github.url") return visit(data.github);
         if (target === "email.txt") return commands.cat(args);
         if (target.replace(/\/$/, "") === "photos") return commands.cd(args);
         print(`open: ${target}: No such file`, "err");
@@ -551,25 +518,6 @@ export function setupShell(): void {
       // The address is written out, not linked, to keep it from scrapers.
       if (target === "email.txt" || target === "~/email.txt") {
         print(data.email);
-        return true;
-      }
-      // A .url file is an internet shortcut; its address is the link.
-      if (host === "home" && target === "github.url") {
-        print("[InternetShortcut]");
-        printLink("URL=", data.github);
-        return true;
-      }
-      // A pdf is binary, so cat shows its header and a link to open it.
-      if (host === "home" && target === "resume.pdf") {
-        print("%PDF-1.7", "dim");
-        const line = document.createElement("p");
-        line.className = "term-out";
-        const link = document.createElement("a");
-        link.href = data.resume;
-        link.dataset.goto = "open-resume";
-        link.textContent = "open resume.pdf";
-        line.append("cat: resume.pdf: binary file. Try: ", link);
-        print(line);
         return true;
       }
       if (host === "nas") {
@@ -727,7 +675,6 @@ export function setupShell(): void {
     else inputLine.scrollIntoView({ block: "nearest", behavior });
   }
 
-  /** Types each line into the prompt, as if by hand, and runs it. */
   async function perform(lines: string[]) {
     if (busy) return;
     const mine = session;
@@ -761,9 +708,6 @@ export function setupShell(): void {
   /** What a click on a name in the output runs, from where the visitor is. */
   function linesFor(goto: string): string[] {
     if (goto === "email") return ["cat email.txt"];
-    if (goto === "resume") return ["open resume.pdf"];
-    if (goto === "open-resume") return ["open resume.pdf"];
-    if (goto === "github") return ["cat github.url"];
     if (goto === "sheet") return host === "nas" && dir ? ["ls -l"] : [];
     if (goto === "photos" || goto === "albums") {
       if (host === "home") return ["cd photos && ls -l"];
@@ -985,7 +929,7 @@ export function setupShell(): void {
     }
   });
 
-  // Typing anywhere on the page types into the prompt.
+  // Route printable keys to the prompt while the terminal is active.
   const listening = new AbortController();
   document.addEventListener(
     "keydown",

@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   site: "https://04klin.github.io",
-  // The photos moved into the shell on the home page; old links land there.
+  // Keep old photography links working after the gallery moved to the home page.
   redirects: {
     "/photography": "/",
   },

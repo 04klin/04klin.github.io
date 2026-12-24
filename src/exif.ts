@@ -57,7 +57,6 @@ function tiffOf(jpeg: Uint8Array): Uint8Array | null {
   return null;
 }
 
-/** The tags shown, by number. */
 const MAKE = 0x010f;
 const MODEL = 0x0110;
 const EXIF_IFD = 0x8769;
@@ -68,7 +67,6 @@ const TAKEN = 0x9003;
 const FOCAL = 0x920a;
 const LENS = 0xa434;
 
-/** Reads the tags above from a TIFF block. */
 function tags(tiff: Uint8Array) {
   const view = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength);
   const little = ascii(tiff, 0, 2) === "II";

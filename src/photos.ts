@@ -7,6 +7,7 @@
  */
 
 import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 
 export interface Album {
   /** Folder name on the nas: lowercase, no spaces. */
@@ -133,4 +134,14 @@ export function photo(file: string): ImageMetadata {
   const found = files[`./assets/photography/${file}`];
   if (!found) throw new Error(`No photo src/assets/photography/${file}`);
   return found.default;
+}
+
+/** An uncropped, web-sized copy for the gallery and globe print viewers. */
+export function fullPrint(image: ImageMetadata) {
+  const width = Math.min(
+    image.width,
+    1920,
+    Math.round((2400 * image.width) / image.height),
+  );
+  return getImage({ src: image, width, format: "webp" });
 }

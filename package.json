@@ -3,20 +3,22 @@
   "type": "module",
   "version": "1.0.0",
   "scripts": {
-    "sync-resume": "node scripts/sync-resume.mjs",
-    "predev": "npm run sync-resume",
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "npm run sync-resume",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^5.1.5"
+    "astro": "^5.1.5",
+    "d3-geo": "3.1.1",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/d3-geo": "^3.1.1",
+    "@types/topojson-client": "^3.1.5",
     "prettier": "3.8.1",
     "prettier-plugin-astro": "0.14.1",
     "typescript": "^5.9.3"

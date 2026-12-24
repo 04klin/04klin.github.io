@@ -1,10 +1,4 @@
-/*
- * The Photos app (PhotosApp.astro). Picking an album shows its grid and
- * gives the backdrop that album's season; a click on a photo shows it large
- * in the viewer (← → step through the album, Esc goes back). The terminal
- * opens photos here with openPhoto. Closing the window tells the terminal
- * ("photos:closed"), which puts back the season that matches where it is.
- */
+// Closing Photos dispatches "photos:closed" so the terminal can restore its season.
 
 import { showSeason } from "./scene";
 import type { Season } from "./seasons";
@@ -47,7 +41,6 @@ function setTitle() {
     .join(" — ");
 }
 
-/** Shows an album's grid (closing the viewer). */
 function showAlbum(dir: string) {
   const album = albums.find((a) => a.dir === dir);
   if (!root || !album) return;
@@ -125,7 +118,6 @@ export function setupPhotos() {
   current = null;
 
   registerApp("photos", {
-    // A fresh start shows the newest album.
     start: () => {
       // The thumbnails are lazy, so a hidden album's would only start
       // loading when it is picked; fetch them all now instead, so switching

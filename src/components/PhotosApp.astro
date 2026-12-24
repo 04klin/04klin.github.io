@@ -1,11 +1,4 @@
 ---
-/*
- * The Photos app (scripts/photos.ts): a gallery in its own window. Albums
- * down the side; the chosen album's photos as a grid; a click on one shows
- * it large in the viewer, with its camera settings under it, which steps
- * through the album. The terminal opens
- * it too, when a photo is opened there.
- */
 import { Image } from "astro:assets";
 import type { Exif } from "../exif";
 import { photo } from "../photos";
@@ -103,7 +96,6 @@ const count = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
       }
     </div>
 
-    <!-- One photo, large. Esc or the back button returns to the album. -->
     <figure class="photos-viewer" data-viewer hidden>
       <button
         type="button"
@@ -115,7 +107,6 @@ const count = (n: number) => `${n} photo${n === 1 ? "" : "s"}`;
       <img data-viewer-img alt="" hidden />
       <figcaption>
         <span data-viewer-caption></span>
-        <!-- The camera settings, set out like a viewfinder's readout. -->
         <span class="viewer-exif" data-viewer-exif></span>
       </figcaption>
       <button

@@ -5,7 +5,6 @@
 :root {
   color-scheme: dark;
 
-  /* How long a change of season takes (the animation section). */
   --season-fade: 0.8s;
 
   --bg: #0d0e0d;
@@ -36,8 +35,7 @@
   --page-gutter: 24px;
 }
 
-/* Day theme, chosen with the switch in the top bar (theme.ts). Night, above,
-   is the default. */
+/* The layout selects day or night from the local clock and Settings. */
 :root[data-theme="day"] {
   color-scheme: light;
 
@@ -810,8 +808,8 @@ p {
   visibility: hidden;
 }
 
-/* While the theme, season or landscape switches (scene.ts), the whole page
-   is one snapshot, and the old scene crossfades slowly into the new one. */
+/* Theme and landscape changes crossfade. Seasons use live CSS transitions
+   so album navigation remains responsive. */
 .theme-switching::view-transition-old(root),
 .theme-switching::view-transition-new(root) {
   animation-duration: 0.8s;
@@ -1147,7 +1145,6 @@ p {
   left: 0;
 }
 
-/* Drag it to move the window. */
 .titlebar {
   height: 34px;
   touch-action: none;
@@ -1215,7 +1212,6 @@ p {
   display: flex;
 }
 
-/* The text scrolls here. */
 .term-scroll {
   min-height: 0;
   overscroll-behavior: contain;
@@ -1326,7 +1322,6 @@ p {
   white-space: pre-wrap;
 }
 
-/* A prompt and the command typed after it. */
 .term-line {
   color: var(--text);
 }
@@ -1499,7 +1494,6 @@ p {
   display: flex;
 }
 
-/* Long file names end in an ellipsis. */
 .tile-text {
   min-width: 0;
   white-space: nowrap;

@@ -1,9 +1,4 @@
-/*
- * The Settings app (SettingsApp.astro): the theme, the season and the
- * wallpaper. Each group of radio buttons shows the current choice (empty
- * value: automatic) and changes the backdrop straight away with a
- * crossfade (chooseScene in scene.ts).
- */
+// Empty radio values restore automatic scene selection.
 
 import { chooseScene, chosen, type ScenePart } from "./scene";
 import { registerApp } from "./windows";
