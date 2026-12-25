@@ -42,19 +42,18 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
   title="Globe · Kevin Lin"
   description="Explore the places behind Kevin Lin’s portfolio photos."
 >
-  <section class="globe-page" aria-labelledby="globe-title" data-globe>
-    <div class="globe-intro">
-      <h1 id="globe-title">Photo <em>globe.</em></h1>
-      <div class="globe-meta">
-        <p>{photoCount} photos <span>✦</span> {stops.length} places</p>
-        <a class="text-link globe-index-link" href="#globe-places">
-          Pick a place <span aria-hidden="true">↓</span>
-        </a>
-      </div>
-    </div>
-
+  <section class="globe-page" aria-label="Explore photos by place" data-globe>
     <div class="globe-layout">
       <div class="globe-atlas">
+        <div class="globe-meta">
+          <p>
+            {photoCount} photos <span aria-hidden="true">✦</span>
+            {stops.length} places
+          </p>
+          <button type="button" class="text-link" data-random-place hidden>
+            Surprise me <span aria-hidden="true">↝</span>
+          </button>
+        </div>
         <div
           class="globe-stage"
           aria-label="Globe"
@@ -140,6 +139,10 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
                 ),
             )
           }
+          <div class="pin-preview" aria-hidden="true" hidden>
+            <img alt="" width="100" height="66" />
+            <span></span>
+          </div>
         </div>
         <div class="globe-controls" data-globe-controls hidden>
           <div class="globe-control-bar">
@@ -152,8 +155,11 @@ const regionGroups = Object.entries(regions).map(([id, region]) => ({
             <button type="button" data-globe-reset>Reset view</button>
           </div>
           <p id="globe-keys">
-            Drag or use arrows to rotate · Pinch or ± to zoom
+            Drag or use arrows to rotate<br />Scroll, pinch or use ± to zoom
           </p>
+          <a class="text-link globe-index-link" href="#globe-places">
+            Pick a place <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
 

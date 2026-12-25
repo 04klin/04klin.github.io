@@ -45,6 +45,13 @@ export function setupGlobe() {
   if (!root) return;
 
   const stage = root.querySelector<HTMLElement>("[data-globe-stage]")!;
+  const preview = stage.querySelector<HTMLElement>(".pin-preview")!;
+  const previewImage = preview.querySelector("img")!;
+  const previewLabel = preview.querySelector("span")!;
+  const randomPlace = root.querySelector<HTMLButtonElement>(
+    "[data-random-place]",
+  )!;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const grid = stage.querySelector("[data-globe-grid]")!;
   const ocean = stage.querySelector("[data-globe-ocean]")!;
   const land = stage.querySelector("[data-globe-land]")!;
@@ -92,10 +99,59 @@ export function setupGlobe() {
   let gestureMoved = false;
   let wheelSettle: number | undefined;
 
-  function draw() {
+  let flight: ((time: number) => void) | undefined;
+
+  function flyTo(target: Coordinates, targetZoom: number, instant = false) {
+    const start = center;
+    const startZoom = zoom;
+    const startOffset = offset;
+    const longitude = ((target[0] - start[0] + 540) % 360) - 180;
+    const distance = geoDistance(start, target);
+    const duration = Math.min(
+      1150,
+      360 + distance * 360 + 110 * Math.abs(Math.log(targetZoom / zoom)),
+    );
+    // Keep short hops close and make room for both ends of longer trips.
+    const overview = Math.max(1, Math.min(startZoom, targetZoom, 1 / distance));
+    const began = performance.now();
+    preview.hidden = true;
+
+    flight = (time) => {
+      const t = Math.min(1, Math.max(0, (time - began) / duration));
+      if (instant || reducedMotion.matches || t === 1) {
+        flight = undefined;
+        center = target;
+        offset = [0, 0];
+        zoom = targetZoom;
+        return;
+      }
+
+      const progress = t * t * (3 - 2 * t);
+      center = [
+        ((start[0] + longitude * progress + 540) % 360) - 180,
+        start[1] + (target[1] - start[1]) * progress,
+      ];
+      const endZoom = t < 0.5 ? startZoom : targetZoom;
+      const u = Math.abs(2 * t - 1);
+      zoom = overview * (endZoom / overview) ** (u * u * (3 - 2 * u));
+      const remaining = Math.min(
+        1 - progress,
+        (zoom - 1) / (startZoom - 1 || 1),
+      );
+      offset = [startOffset[0] * remaining, startOffset[1] * remaining];
+      scheduleDraw();
+    };
+    scheduleDraw();
+  }
+
+  function draw(time = performance.now()) {
     frame = 0;
+    flight?.(time);
     const showDetail =
-      zoom >= detailZoom && !pointers.size && wheelSettle === undefined;
+      zoom >= detailZoom &&
+      !flight &&
+      !pointers.size &&
+      wheelSettle === undefined;
     if (zoom >= detailZoom && !detailRequested) {
       detailRequested = true;
       // Keep projecting the lighter map during gestures.
@@ -133,7 +189,8 @@ export function setupGlobe() {
       const grouped = members.length > 1;
       button.style.left = `${(point[0] / globeSize) * 100}%`;
       button.style.top = `${(point[1] / globeSize) * 100}%`;
-      button.textContent = grouped ? String(members.length) : "";
+      const count = grouped ? String(members.length) : "";
+      if (button.textContent !== count) button.textContent = count;
       button.setAttribute(
         "aria-label",
         grouped
@@ -149,9 +206,7 @@ export function setupGlobe() {
           showPlaces(members.map(({ id }) => id));
           updatePlaceLink();
           if (zoom < maxZoom) {
-            center = pin.coordinates;
-            offset = [0, 0];
-            setZoom(Math.max(zoom * 2.5, 7));
+            flyTo(pin.coordinates, Math.min(maxZoom, Math.max(zoom * 2.5, 7)));
           }
         } else {
           selectPlace(pin.id);
@@ -176,6 +231,8 @@ export function setupGlobe() {
     next: number,
     anchor?: { start: Omit<Pinch, "distance">; midpoint: Point },
   ) {
+    flight = undefined;
+    preview.hidden = true;
     zoom = Math.min(maxZoom, Math.max(1, next));
     if (anchor) {
       const { start, midpoint } = anchor;
@@ -218,14 +275,10 @@ export function setupGlobe() {
     scheduleDraw();
   }
 
-  function selectPlace(id: string) {
+  function selectPlace(id: string, instant = false) {
     showPlaces([id]);
     const pin = pins.find((entry) => entry.id === id);
-    if (pin) {
-      center = pin.coordinates;
-      offset = [0, 0];
-      setZoom(Math.max(zoom, placeZoom));
-    }
+    if (pin) flyTo(pin.coordinates, Math.max(zoom, placeZoom), instant);
   }
 
   function updatePlaceLink(id?: string) {
@@ -235,15 +288,17 @@ export function setupGlobe() {
       history.replaceState(history.state, "", url);
   }
 
-  function selectLinkedPlace() {
+  function selectLinkedPlace(instant = false) {
     const id = location.hash.slice("#place-".length);
     if (!location.hash.startsWith("#place-") || !buttonsByPlace.has(id))
       return false;
-    selectPlace(id);
+    selectPlace(id, instant);
     return true;
   }
 
   function rotate(longitude: number, latitude: number) {
+    flight = undefined;
+    preview.hidden = true;
     center = [
       ((center[0] + longitude + 540) % 360) - 180,
       Math.min(85, Math.max(-85, center[1] + latitude)),
@@ -275,12 +330,10 @@ export function setupGlobe() {
       )!;
       showPlaces([firstPlace.dataset.placeChoice!]);
       updatePlaceLink(firstPlace.dataset.placeChoice);
-      center = [
-        Number(button.dataset.longitude),
-        Number(button.dataset.latitude),
-      ];
-      offset = [0, 0];
-      setZoom(Number(button.dataset.zoom));
+      flyTo(
+        [Number(button.dataset.longitude), Number(button.dataset.latitude)],
+        Number(button.dataset.zoom),
+      );
     });
   }
 
@@ -291,17 +344,49 @@ export function setupGlobe() {
       updatePlaceLink(id);
     });
   }
-  for (const { button } of pins) {
+  randomPlace.hidden = false;
+  randomPlace.addEventListener("click", () => {
+    const others = placeButtons.filter(
+      (button) => !activeIds.has(button.dataset.placeChoice!),
+    );
+    others[Math.floor(Math.random() * others.length)]?.click();
+  });
+
+  for (const { button, id } of pins) {
+    function showPreview() {
+      if (flight || pointers.size || wheelSettle !== undefined || button.hidden)
+        return;
+      const photo = panels
+        .find((panel) => panel.dataset.placePanel === id)!
+        .querySelector("img")!;
+      previewImage.srcset = photo.srcset;
+      previewImage.sizes = "100px";
+      previewImage.src = photo.src;
+      const name = buttonsByPlace.get(id)!.dataset.placeName;
+      previewLabel.textContent = button.textContent
+        ? name + " +" + (Number(button.textContent) - 1)
+        : name!;
+      preview.style.left = `clamp(70px, ${button.style.left}, 100% - 70px)`;
+      preview.style.top = button.style.top;
+      preview.classList.toggle("below", button.offsetTop < 135);
+      preview.hidden = false;
+    }
+    button.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") showPreview();
+    });
+    button.addEventListener("focus", () => {
+      if (button.matches(":focus-visible")) showPreview();
+    });
+    button.addEventListener("pointerleave", () => (preview.hidden = true));
+    button.addEventListener("blur", () => (preview.hidden = true));
     button.addEventListener("click", () => pinActions.get(button)?.());
   }
   zoomIn.addEventListener("click", () => setZoom(zoom * zoomStep));
   zoomOut.addEventListener("click", () => setZoom(zoom / zoomStep));
   reset.addEventListener("click", () => {
-    center = [...initialCenter];
-    offset = [0, 0];
+    flyTo(initialCenter, 1);
     showPlaces([pins[0].id]);
     updatePlaceLink();
-    setZoom(1);
   });
 
   stage.addEventListener("keydown", (event) => {
@@ -352,7 +437,13 @@ export function setupGlobe() {
     "wheel",
     (event) => {
       // Desktop trackpads report pinch as a wheel event with Ctrl set.
-      if (!event.ctrlKey || pointers.size || !event.cancelable) return;
+      if (pointers.size || !event.cancelable || !event.deltaY) return;
+      if (
+        !event.ctrlKey &&
+        ((zoom <= 1 && event.deltaY > 0) ||
+          (zoom >= maxZoom && event.deltaY < 0))
+      )
+        return;
       event.preventDefault();
       const unit =
         event.deltaMode === 1
@@ -367,7 +458,7 @@ export function setupGlobe() {
         wheelSettle = undefined;
         scheduleDraw();
       }, 120);
-      setZoom(zoom * Math.exp(-amount / 120), {
+      setZoom(zoom * Math.exp(-amount / (event.ctrlKey ? 120 : 420)), {
         start: { midpoint, zoom, offset },
         midpoint,
       });
@@ -379,7 +470,8 @@ export function setupGlobe() {
     if (event.button !== 0 || pointers.size >= 2) return;
     if (!pointers.size) gestureMoved = false;
     const button = (event.target as Element).closest("button");
-    if (button && event.pointerType !== "touch") return;
+    flight = undefined;
+    preview.hidden = true;
     pointers.set(event.pointerId, pointerPosition(event));
     (button ?? stage).setPointerCapture(event.pointerId);
 
@@ -447,8 +539,8 @@ export function setupGlobe() {
   stage.dataset.interactive = "";
   controls.hidden = false;
   choices.hidden = false;
-  if (!selectLinkedPlace()) showPlaces([pins[0].id]);
-  window.addEventListener("hashchange", selectLinkedPlace);
+  if (!selectLinkedPlace(true)) showPlaces([pins[0].id]);
+  window.addEventListener("hashchange", () => selectLinkedPlace());
   new ResizeObserver(scheduleDraw).observe(stage);
   draw();
 }
